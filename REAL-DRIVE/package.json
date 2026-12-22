@@ -1,0 +1,17 @@
+{
+  "name": "real-drive",
+  "version": "1.0.0",
+  "description": "REAL DRIVE — 3D mobile endless highway racing game built with HTML5, CSS3, ES modules, Three.js, Web Audio API, and LocalStorage.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 8080",
+    "start": "npx --yes serve . -l 8080",
+    "check": "node --check src/main.js && node --check src/game.js && node --check src/player.js && node --check src/traffic.js && node --check src/controls.js && node --check src/effects.js && node --check src/audio.js && node --check src/garage.js && node --check src/storage.js && node --check src/ui.js",
+    "build": "npm run check"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "UNLICENSED"
+}

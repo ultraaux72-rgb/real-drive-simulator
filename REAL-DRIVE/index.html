@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#0a0e14" />
+  <meta name="description" content="REAL DRIVE — Realistic 3D endless highway racing game built for mobile browsers." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>REAL DRIVE — 3D Highway Racing</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090d13'/%3E%3Cpath d='M16 44L26 20h18c6 0 9 3 9 8 0 4-3 7-7 8l6 8h-9l-5-7h-8l-3 7h-11zm15-13h10c2 0 4-1 4-3s-1-2-3-2h-9l-2 5z' fill='%2300d4ff'/%3E%3C/svg%3E"
+  />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./assets/vendor/three.module.min.js"
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Fullscreen 3D WebGL Canvas -->
+    <canvas id="game-canvas" aria-label="REAL DRIVE 3D Highway Racing Game"></canvas>
+
+    <!-- Subtle Nitro Edge Vignette -->
+    <div id="nitro-screen-glow" aria-hidden="true"></div>
+
+    <!-- Landscape Orientation Helper (mobile portrait) -->
+    <div id="orientation-overlay" class="orientation-overlay is-hidden" role="dialog" aria-label="Rotate device">
+      <div class="orientation-card">
+        <div class="rotate-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="18" y="8" width="28" height="48" rx="4" />
+            <circle cx="32" cy="49" r="2" fill="currentColor" />
+            <path d="M52 24a20 20 0 0 1-10 22" stroke="#00d4ff" stroke-linecap="round" />
+            <path d="M49 20l3 4 4-3" stroke="#00d4ff" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h2>ROTATE TO LANDSCAPE</h2>
+        <p>REAL DRIVE is engineered for wide-screen landscape racing on mobile.</p>
+        <button id="btn-continue-portrait" type="button" class="btn btn-secondary btn-sm">
+          CONTINUE IN PORTRAIT
+        </button>
+      </div>
+    </div>
+
+    <!-- 1. MAIN MENU -->
+    <section id="screen-menu" class="screen screen-menu is-active" aria-label="Main Menu">
+      <div class="menu-topbar">
+        <div class="menu-stat-strip">
+          <div class="mini-stat">
+            <span class="mini-label">BEST SCORE</span>
+            <span id="menu-best-score" class="mini-value">0</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="mini-stat">
+            <span class="mini-label">TOTAL DIST</span>
+            <span id="menu-total-dist" class="mini-value">0.0 KM</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="mini-stat">
+            <span class="mini-label">VEHICLE</span>
+            <span id="menu-selected-car" class="mini-value accent">APEX GT</span>
+          </div>
+        </div>
+        <button id="btn-mute-menu" type="button" class="chip-btn">AUDIO ON</button>
+      </div>
+
+      <div class="menu-content">
+        <header class="brand-lockup">
+          <h1 class="brand-title">REAL<span>DRIVE</span></h1>
+          <div class="brand-line" aria-hidden="true"></div>
+          <p class="brand-sub">HIGHWAY PURSUIT · 3D</p>
+        </header>
+
+        <nav class="menu-actions" aria-label="Primary actions">
+          <button id="btn-play" type="button" class="btn btn-primary btn-play">
+            PLAY
+          </button>
+          <div class="menu-secondary-row">
+            <button id="btn-garage" type="button" class="btn btn-secondary">
+              GARAGE
+            </button>
+            <button id="btn-settings" type="button" class="btn btn-secondary">
+              SETTINGS
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <div class="menu-controls-hint">
+        <span>TAP OR SWIPE TO SWITCH LANES · KEYBOARD: A/D, S BRAKE, SPACE NITRO</span>
+      </div>
+    </section>
+
+    <!-- 2. GARAGE -->
+    <section id="screen-garage" class="screen screen-garage" aria-label="Car Garage">
+      <header class="garage-header">
+        <button id="btn-garage-back" type="button" class="btn btn-ghost btn-sm">
+          ← MENU
+        </button>
+        <div class="garage-title-group">
+          <h2>SHOWROOM GARAGE</h2>
+        </div>
+        <div id="garage-dots" class="garage-dots" aria-label="Vehicle selector"></div>
+      </header>
+
+      <div class="garage-nav-arrows">
+        <button id="btn-garage-prev" type="button" class="arrow-btn" aria-label="Previous car">‹</button>
+        <button id="btn-garage-next" type="button" class="arrow-btn" aria-label="Next car">›</button>
+      </div>
+
+      <aside class="garage-panel">
+        <div class="garage-car-meta">
+          <div class="garage-class-row">
+            <span id="garage-paint-dot" class="paint-swatch" aria-hidden="true"></span>
+            <span id="garage-car-class" class="car-class">GRAND TOURER</span>
+          </div>
+          <h3 id="garage-car-name" class="car-name">APEX GT</h3>
+          <p id="garage-car-desc" class="car-desc">
+            Balanced twin-turbo GT coupe engineered for poised high-speed lane transitions.
+          </p>
+        </div>
+
+        <div class="garage-stats">
+          <div class="stat-row">
+            <span>TOP SPEED</span>
+            <div class="stat-track"><div id="stat-speed" class="stat-fill"></div></div>
+          </div>
+          <div class="stat-row">
+            <span>ACCEL</span>
+            <div class="stat-track"><div id="stat-accel" class="stat-fill"></div></div>
+          </div>
+          <div class="stat-row">
+            <span>HANDLING</span>
+            <div class="stat-track"><div id="stat-handling" class="stat-fill"></div></div>
+          </div>
+          <div class="stat-row">
+            <span>NITRO</span>
+            <div class="stat-track"><div id="stat-nitro" class="stat-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="garage-footer">
+          <div id="garage-unlock-status" class="unlock-status">CURRENTLY EQUIPPED</div>
+          <button id="btn-garage-select" type="button" class="btn btn-primary btn-block">
+            EQUIPPED
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 3. COUNTDOWN -->
+    <section id="screen-countdown" class="screen screen-countdown" aria-label="Race Countdown">
+      <div id="countdown-text" class="countdown-text">3</div>
+    </section>
+
+    <!-- 4. PLAYING HUD & TOUCH CONTROLS -->
+    <section id="screen-hud" class="screen screen-hud" aria-label="Game HUD">
+      <div class="hud-top">
+        <div class="hud-telemetry">
+          <div class="speed-cluster">
+            <span id="hud-speed" class="speed-value">0</span>
+            <span class="speed-unit">KM/H</span>
+          </div>
+          <div class="hud-divider" aria-hidden="true"></div>
+          <div class="hud-metric">
+            <span class="metric-label">DIST</span>
+            <span id="hud-distance" class="metric-value">0 M</span>
+          </div>
+          <div class="hud-metric">
+            <span class="metric-label">SCORE</span>
+            <span id="hud-score" class="metric-value">0</span>
+          </div>
+        </div>
+
+        <div class="hud-top-right">
+          <div class="nitro-gauge" aria-label="Nitro meter">
+            <div class="nitro-head">
+              <span>NITRO</span>
+              <span id="hud-nitro-pct">100%</span>
+            </div>
+            <div class="nitro-track">
+              <div id="hud-nitro-bar" class="nitro-fill" style="width: 100%"></div>
+            </div>
+          </div>
+          <button id="btn-mute-hud" type="button" class="hud-icon-btn" aria-label="Toggle sound">SFX</button>
+          <button id="btn-pause" type="button" class="hud-icon-btn hud-pause-btn" aria-label="Pause game">❚❚</button>
+        </div>
+      </div>
+
+      <!-- Near Miss Floating Callout -->
+      <div id="hud-near-miss" class="near-miss-pop" aria-live="polite"></div>
+
+      <!-- Responsive Mobile Touch Controls -->
+      <div class="touch-controls" aria-label="Driving controls">
+        <div class="touch-group touch-left">
+          <button id="btn-left" type="button" class="drive-btn drive-steer" aria-label="Steer left">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+            <span>LEFT</span>
+          </button>
+          <button id="btn-right" type="button" class="drive-btn drive-steer" aria-label="Steer right">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+            <span>RIGHT</span>
+          </button>
+        </div>
+
+        <div class="touch-group touch-right">
+          <button id="btn-brake" type="button" class="drive-btn drive-brake" aria-label="Brake">
+            <span>BRAKE</span>
+          </button>
+          <button id="btn-nitro" type="button" class="drive-btn drive-nitro is-ready" aria-label="Activate Nitro">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+              <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />
+            </svg>
+            <span>NITRO</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PAUSED -->
+    <section id="screen-pause" class="screen screen-modal" aria-label="Paused">
+      <div class="modal-card">
+        <h2 class="modal-title">PAUSED</h2>
+        <div class="modal-actions">
+          <button id="btn-resume" type="button" class="btn btn-primary btn-block">RESUME</button>
+          <button id="btn-pause-restart" type="button" class="btn btn-secondary btn-block">RESTART</button>
+          <button id="btn-pause-settings" type="button" class="btn btn-secondary btn-block">SETTINGS</button>
+          <button id="btn-pause-menu" type="button" class="btn btn-ghost btn-block">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. GAME OVER -->
+    <section id="screen-gameover" class="screen screen-modal" aria-label="Game Over">
+      <div class="modal-card modal-gameover">
+        <div id="go-badge" class="new-best-tag">NEW BEST SCORE</div>
+        <h2 class="modal-title">RUN ENDED</h2>
+
+        <div class="go-stats">
+          <div class="go-stat-box">
+            <span class="go-label">SCORE</span>
+            <span id="go-score" class="go-value accent">0</span>
+          </div>
+          <div class="go-stat-box">
+            <span class="go-label">BEST</span>
+            <span id="go-best" class="go-value">0</span>
+          </div>
+          <div class="go-stat-box">
+            <span class="go-label">DISTANCE</span>
+            <span id="go-distance" class="go-value">0 M</span>
+          </div>
+        </div>
+
+        <div id="go-unlock-toast" class="unlock-toast"></div>
+
+        <div class="modal-actions">
+          <button id="btn-restart" type="button" class="btn btn-primary btn-block">RACE AGAIN</button>
+          <div class="menu-secondary-row">
+            <button id="btn-go-garage" type="button" class="btn btn-secondary">GARAGE</button>
+            <button id="btn-go-menu" type="button" class="btn btn-ghost">MENU</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SETTINGS -->
+    <section id="screen-settings" class="screen screen-modal" aria-label="Settings">
+      <div class="modal-card modal-settings">
+        <h2 class="modal-title">SETTINGS</h2>
+
+        <div class="settings-list">
+          <label class="setting-row" for="toggle-sound">
+            <div>
+              <span class="setting-title">Audio Effects</span>
+              <span class="setting-sub">Engine, nitro, collision &amp; UI sounds</span>
+            </div>
+            <input id="toggle-sound" type="checkbox" class="toggle-input" checked />
+            <span class="toggle-track" aria-hidden="true"></span>
+          </label>
+
+          <label class="setting-row" for="toggle-low-gfx">
+            <div>
+              <span class="setting-title">Low Graphics Mode</span>
+              <span class="setting-sub">Disables shadows &amp; streaks for older phones</span>
+            </div>
+            <input id="toggle-low-gfx" type="checkbox" class="toggle-input" />
+            <span class="toggle-track" aria-hidden="true"></span>
+          </label>
+
+          <div class="setting-row setting-danger">
+            <div>
+              <span class="setting-title">Saved Progress</span>
+              <span class="setting-sub">Reset best score, distance &amp; unlocked cars</span>
+            </div>
+            <button id="btn-reset-save" type="button" class="btn btn-danger btn-sm">RESET</button>
+          </div>
+        </div>
+
+        <div id="settings-status" class="settings-status" aria-live="polite"></div>
+
+        <div class="modal-actions">
+          <button id="btn-settings-back" type="button" class="btn btn-primary btn-block">DONE</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
